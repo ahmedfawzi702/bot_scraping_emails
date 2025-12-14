@@ -1,0 +1,265 @@
+{
+  "name": "email_scrape",
+  "nodes": [
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "https://console.apify.com/actors/1KoCTvsASIAXqkvY7/input",
+          "mode": "url"
+        },
+        "customBody": "={\n    \"Country\": \"sa\",\n    \"Email_Type\": \"0\",\n    \"Keyword\": \"{{ $('Telegram Trigger').item.json.message.text }} \",\n    \"Limit\": \"500\",\n    \"proxySettings\": {\n        \"useApifyProxy\": false\n    },\n    \"social_network\": \"linkedin.com/\"\n}",
+        "timeout": 300,
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "4eaedcb8-69e3-44bc-bc17-d3ba2221c6a1",
+      "name": "email Scraper"
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "limit": 300,
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "384df275-7cde-44b2-8c58-a134c3cd3cfe",
+      "name": "Get Data",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "y2ePCi9BNRChNJJX",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "eb829eed-0d6f-4035-baff-d434af6c3f9c",
+      "name": "Telegram Trigger",
+      "webhookId": "03cdefa2-7dfb-4321-9a36-fbb2b1d64776"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pHKyemW3xwa1yIEVNTfL4x1hHvm7mMG3EF6UHa-xigw",
+          "mode": "list",
+          "cachedResultName": "emails",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pHKyemW3xwa1yIEVNTfL4x1hHvm7mMG3EF6UHa-xigw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1267450954,
+          "mode": "list",
+          "cachedResultName": "الورقة2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pHKyemW3xwa1yIEVNTfL4x1hHvm7mMG3EF6UHa-xigw/edit#gid=1267450954"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "Title": "={{ $json.title }}",
+            "Description": "={{ $json.Description }}",
+            "Detail_link": "={{ $json.Detail_Link }}",
+            "Keywords": "={{ $('Telegram Trigger').item.json.message.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Detail_link",
+              "displayName": "Detail_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        0
+      ],
+      "id": "baf52d5f-43aa-4f20-90b1-4d77dca494a2",
+      "name": "datasets"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "file.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "4a168d96-455f-4533-9d8f-97f3bbaca2d3",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        0
+      ],
+      "id": "8032d216-6f5e-4baf-9ab8-1897e1871acb",
+      "name": "Send a document",
+      "webhookId": "b3bcdbdd-ede9-4095-947a-64dc0871b4e1",
+      "credentials": {
+        "telegramApi": {
+          "id": "o9I6JV9vBn7khDuB",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "email Scraper": {
+      "main": [
+        [
+          {
+            "node": "Get Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Data": {
+      "main": [
+        [
+          {
+            "node": "datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "email Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "datasets": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "18a9dbfd-ef12-423c-8168-2eb8ee288489",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f549761c7209605c9abc04d247c78e62fd6537594f4ec48ca77d904b9f9cda6f"
+  },
+  "id": "4IqW8OpQofaXEr6f",
+  "tags": []
+}
